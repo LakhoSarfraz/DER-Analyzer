@@ -59,7 +59,6 @@ class ImportPage(ttk.Frame):
             
         predictions = self.main.engine.classify_batch([i["text"] for i in items])
         
-        # Merge parsed structure with predictions
         for item, pred in zip(items, predictions):
             item["category"] = "" if pred["is_uncertain"] else pred["category"]
             item["confidence"] = pred["confidence"]
@@ -82,7 +81,6 @@ class ImportPage(ttk.Frame):
             p = line.strip()
             if p and len(p.split()) >= 10 and p not in seen:
                 seen.add(p)
-                # Validate pasted text manually
                 from doc_parser import VALIDATION_RE
                 is_valid = bool(VALIDATION_RE.match(p))
                 unique.append({
