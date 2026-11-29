@@ -19,7 +19,8 @@ class NewModelDialog:
         
         ttk.Label(frame, text="Confidence threshold:", font=("Segoe UI", 10, "bold")).pack(anchor=tk.W)
         self.thresh_var = tk.IntVar(value=80)
-        self.slider = ttk.Scale(frame, from_=50, to=99, orient=tk.HORIZONTAL, variable=self.thresh_var, command=self._update_thresh)
+        # Changed from_=50 to from_=10
+        self.slider = ttk.Scale(frame, from_=10, to=99, orient=tk.HORIZONTAL, variable=self.thresh_var, command=self._update_thresh)
         self.slider.pack(fill=tk.X, pady=(5, 0))
         self.thresh_lbl = ttk.Label(frame, text="80%")
         self.thresh_lbl.pack(anchor=tk.E)
