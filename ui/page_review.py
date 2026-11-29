@@ -38,10 +38,21 @@ class ReviewPage(ttk.Frame):
         layout.pack(fill=tk.BOTH, expand=True)
 
         header = ttk.Frame(layout)
-        header.pack(fill=tk.X, pady=(0, 10))
+        header.pack(fill=tk.X, pady=(0, 5))
         ttk.Label(header, text="Step 2: Review & Verify", font=("Segoe UI", 12, "bold")).pack(side=tk.LEFT)
         self.summary_label = ttk.Label(header, text="", font=("Segoe UI", 9, "bold"))
         self.summary_label.pack(side=tk.RIGHT)
+        
+        # --- COLOR CODE EXPLANATION ---
+        legend_frame = ttk.Frame(layout)
+        legend_frame.pack(fill=tk.X, pady=(0, 10))
+        
+        tk.Label(legend_frame, text="Color Guide:", font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT, padx=(0, 5))
+        
+        tk.Label(legend_frame, text=" 🔴 Invalid Start / Needs Edit ", bg="#ffcdd2", font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=2)
+        tk.Label(legend_frame, text=" 🟡 Low Confidence / Review ", bg="#fff8e1", font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=2)
+        tk.Label(legend_frame, text=" ⚪ Valid & Confident ", bg="#ffffff", borderwidth=1, relief="solid", font=("Segoe UI", 8)).pack(side=tk.LEFT, padx=2)
+        # ------------------------------
 
         tb1 = ttk.Frame(layout)
         tb1.pack(fill=tk.X, pady=(0, 5))
@@ -183,6 +194,7 @@ class ReviewPage(ttk.Frame):
                 row["text"] = new
                 row["display_text"] = new if row["type"] == "paragraph" else new[:100] + "..."
                 row["edited"] = True
+                row["is_valid"] = True 
             top.destroy()
             self._rebuild_canvas()
             
