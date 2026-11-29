@@ -20,6 +20,14 @@ VALIDATION_RE = re.compile(
     r")", re.IGNORECASE
 )
 
+LIST_MARKER_RE = re.compile(
+    r"^\s*(?:"
+    r"[•\-\*\u2022\u25E6\u25AA\u25AB\u25CB\u25CF\u25A0]\s"
+    r"|\(?\d{1,3}[\.\)]\s"
+    r"|\(?[a-zA-Z][\.\)]\s"
+    r"|\(?[ivxlcdmIVXLCDM]{1,7}[\.\)]\s"
+    r")")
+
 def _iter_block_items(parent):
     from docx.oxml.table import CT_Tbl
     from docx.oxml.text.paragraph import CT_P
@@ -30,18 +38,21 @@ def _iter_block_items(parent):
         elif isinstance(child, CT_Tbl):
             yield Table(child, parent)
 
+def _is_native_list(p):
+    try:
+        pPr = p._p.pPr
+        return pPr is not None and pPr.numPr is not None
+    except Exception: return False
+
 def _get_clean_text(paragraph):
     text = paragraph.text
     if not text.strip(): return ""
 
-    # Find the target start (On [date] or It is learnt)
     match = re.search(r'(On\s+\d{1,2}|It\s+is\s+learnt)', text, re.IGNORECASE)
     
     if match:
         prefix = text[:match.start()]
-        # Check if prefix is short enough to be junk (<= 10 words)
         if len(prefix.split()) <= 10:
-            # Check underline
             is_underlined = True
             if prefix.strip():
                 char_idx = 0
@@ -53,26 +64,18 @@ def _get_clean_text(paragraph):
                             break
                     char_idx += len(run.text)
 
-            # Check asterisks
             is_asterisk = bool(re.match(r'^\s*\*([^\*]+)\*\s*$', prefix))
-            
-            # Check if it has no letters (pure numbering/punctuation)
             no_letters = not re.search(r'[a-zA-Z]', prefix)
 
-            # If it's underlined, asterisked, or pure numbering, strip it
             if is_underlined or is_asterisk or no_letters:
                 text = text[match.start():]
 
-    # Aggressively remove any leading non-letters (dots, numbers, spaces)
     text = re.sub(r'^[^a-zA-Z]+', '', text)
-
-    # Global Whitespace Normalization (replace tabs, newlines, double spaces with single space)
     text = re.sub(r'\s+', ' ', text)
 
     return text.strip()
 
 def extract_paragraphs_from_docx(file_path, min_words=10):
-    # Handle legacy .doc files by converting to .docx using MS Word
     if file_path.lower().endswith('.doc'):
         try:
             import win32com.client
@@ -80,7 +83,7 @@ def extract_paragraphs_from_docx(file_path, min_words=10):
             word.Visible = False
             doc = word.Documents.Open(file_path)
             new_path = file_path + "x"
-            doc.SaveAs2(new_path, FileFormat=16) # 16 = wdFormatXMLDocument
+            doc.SaveAs2(new_path, FileFormat=16) 
             doc.Close()
             word.Quit()
             file_path = new_path
@@ -99,17 +102,13 @@ def extract_paragraphs_from_docx(file_path, min_words=10):
 
     for block in _iter_block_items(doc):
         if isinstance(block, Table):
-            # Extract full text for model training
             cells_text = []
             for row in block.rows:
                 for cell in row.cells:
                     cells_text.append(cell.text.strip())
             full_text = " ".join(cells_text)
-            
-            # Strict single-space normalization for table
             full_text = re.sub(r'\s+', ' ', full_text).strip()
             
-            # Extract first TWO rows for UI preview
             preview_lines = []
             for row_idx, row in enumerate(block.rows):
                 if row_idx >= 2: break
@@ -141,10 +140,15 @@ def extract_paragraphs_from_docx(file_path, min_words=10):
                     stats["headings"] += 1; continue
             except Exception: pass
             
-            # Use the new combined cleaning logic
+            if _is_native_list(block):
+                stats["lists"] += 1; continue
+                
             text = _get_clean_text(block)
             if not text: continue
             
+            if not VALIDATION_RE.match(text) and LIST_MARKER_RE.match(text):
+                stats["lists"] += 1; continue
+                
             if len(text.split()) < min_words:
                 stats["short"] += 1; continue
                 
