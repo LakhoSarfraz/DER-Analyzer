@@ -19,7 +19,8 @@ class SettingsPage(ttk.Frame):
         row1.pack(fill=tk.X, pady=5)
         ttk.Label(row1, text="Confidence Threshold:").pack(side=tk.LEFT)
         self.thresh_var = tk.IntVar(value=80)
-        self.slider = ttk.Scale(row1, from_=50, to=99, orient=tk.HORIZONTAL, variable=self.thresh_var, command=self._on_slide)
+        # Changed from_=50 to from_=10
+        self.slider = ttk.Scale(row1, from_=10, to=99, orient=tk.HORIZONTAL, variable=self.thresh_var, command=self._on_slide)
         self.slider.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=10)
         self.thresh_lbl = ttk.Label(row1, text="80%", width=5)
         self.thresh_lbl.pack(side=tk.RIGHT)
