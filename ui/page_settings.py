@@ -11,7 +11,6 @@ class SettingsPage(ttk.Frame):
         
         ttk.Label(layout, text="Settings", font=("Segoe UI", 12, "bold")).pack(anchor=tk.W, pady=(0, 15))
         
-        # Auto-learn toggle
         self.auto_var = tk.BooleanVar(value=True)
         ttk.Checkbutton(layout, text="Auto-learn from new batches (Update model)", variable=self.auto_var).pack(anchor=tk.W, pady=(0, 15))
         
@@ -19,7 +18,6 @@ class SettingsPage(ttk.Frame):
         row1.pack(fill=tk.X, pady=5)
         ttk.Label(row1, text="Confidence Threshold:").pack(side=tk.LEFT)
         self.thresh_var = tk.IntVar(value=80)
-        # Changed from_=50 to from_=10
         self.slider = ttk.Scale(row1, from_=10, to=99, orient=tk.HORIZONTAL, variable=self.thresh_var, command=self._on_slide)
         self.slider.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=10)
         self.thresh_lbl = ttk.Label(row1, text="80%", width=5)
